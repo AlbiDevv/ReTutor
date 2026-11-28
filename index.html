@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReTutor — Пошаговая диагностика ошибок ОГЭ по математике</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%234F46E5'/%3E%3Cpath d='M8 19.5L13.2 8.5L16.2 14.5L20 10.5' stroke='%23FFF' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Шапка сервиса -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <rect width="28" height="28" rx="7" fill="#4F46E5" />
+              <path d="M7.5 19.5L12.8 8.5L16.2 14.5L20.5 10" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="20.5" cy="10" r="2" fill="#A5F3FC" />
+            </svg>
+          </div>
+          <span class="brand-name">ReTutor</span>
+        </div>
+
+        <nav class="nav-tabs" role="tablist" aria-label="Режимы работы">
+          <button class="nav-tab is-active" data-tab="student" role="tab" aria-selected="true">
+            Ученик
+          </button>
+          <button class="nav-tab" data-tab="teacher" role="tab" aria-selected="false">
+            Преподаватель
+          </button>
+          <button class="nav-tab" data-tab="architecture" role="tab" aria-selected="false">
+            Граф и схема
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button id="btn-reset-demo" class="btn-reset" title="Вернуть исходное состояние примеров">
+            Сбросить
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Режим 1: рабочее место ученика -->
+      <section id="view-student" class="view-section is-active">
+        <div class="student-layout">
+          <aside class="task-rail">
+            <div class="rail-header">
+              <h2>Задания ОГЭ</h2>
+              <span class="rail-count" id="tasks-counter">5</span>
+            </div>
+
+            <div class="underline-tabs" id="module-filters">
+              <button class="u-tab is-active" data-module="all">Все</button>
+              <button class="u-tab" data-module="fractions">Дроби</button>
+              <button class="u-tab" data-module="inequalities">ОДЗ</button>
+              <button class="u-tab" data-module="functions">Функции</button>
+            </div>
+
+            <div class="task-list" id="task-list"></div>
+          </aside>
+
+          <div class="workbench">
+            <div class="surface workspace-card">
+              <!-- Индикатор прохождения цикла -->
+              <div class="stepper" id="student-stepper">
+                <div class="step-item is-current" data-step="1">
+                  <span class="step-num">1</span>
+                  <span class="step-text">Ввод шага</span>
+                </div>
+                <div class="step-sep"></div>
+                <div class="step-item" data-step="2">
+                  <span class="step-num">2</span>
+                  <span class="step-text">Диагностика</span>
+                </div>
+                <div class="step-sep"></div>
+                <div class="step-item" data-step="3">
+                  <span class="step-num">3</span>
+                  <span class="step-text">Тьюторинг</span>
+                </div>
+                <div class="step-sep"></div>
+                <div class="step-item" data-step="4">
+                  <span class="step-num">4</span>
+                  <span class="step-text">Закрепление</span>
+                </div>
+              </div>
+
+              <!-- Условие задачи -->
+              <div class="task-head">
+                <div class="task-eyebrow" id="active-task-oge">ОГЭ № 20</div>
+                <h1 class="task-title" id="active-task-title">Область определения дроби с корнем</h1>
+              </div>
+
+              <div class="math-canvas" id="active-task-prompt"></div>
+              <p class="task-hint" id="active-task-hint"></p>
+
+              <!-- Ввод шага и математические клавиши -->
+              <div class="input-block">
+                <div class="symbol-toolbar" id="symbol-toolbar" aria-label="Символы для ввода">
+                  <button type="button" class="sym-btn" data-insert="√(">√()</button>
+                  <button type="button" class="sym-btn" data-insert="^2">x²</button>
+                  <button type="button" class="sym-btn" data-insert=" / ">÷</button>
+                  <button type="button" class="sym-btn" data-insert=" < ">&lt;</button>
+                  <button type="button" class="sym-btn" data-insert=" > ">&gt;</button>
+                  <button type="button" class="sym-btn" data-insert=" <= ">≤</button>
+                  <button type="button" class="sym-btn" data-insert=" >= ">≥</button>
+                  <button type="button" class="sym-btn" data-insert=" != ">≠</button>
+                  <button type="button" class="sym-btn" data-insert="; ">;</button>
+                  <span class="preview-inline" title="Предпросмотр формулы">
+                    Запись: <code id="math-preview">—</code>
+                  </span>
+                </div>
+
+                <div class="input-row">
+                  <input
+                    id="step-input"
+                    type="text"
+                    class="math-input"
+                    placeholder="Введите шаг решения, например: x > 4 или x < -4; x > 4"
+                    autocomplete="off"
+                  />
+                  <button id="btn-check-step" class="btn btn-primary">Проверить</button>
+                </div>
+
+                <div class="presets-block">
+                  <span class="presets-caption">Примеры для проверки:</span>
+                  <div class="presets-grid" id="preset-chips"></div>
+                </div>
+              </div>
+
+              <!-- Компактная строка черновика -->
+              <div class="draft-bar">
+                <span class="draft-bar-label">Черновик из тетради</span>
+                <div class="draft-bar-actions">
+                  <button type="button" id="btn-attach-sample-draft" class="btn-link">
+                    Прикрепить образец
+                  </button>
+                  <span class="sep-dot">·</span>
+                  <label class="btn-link upload-label">
+                    Загрузить фото
+                    <input id="draft-file-input" type="file" accept="image/*" hidden />
+                  </label>
+                </div>
+              </div>
+              <div id="draft-preview-container" class="draft-preview is-hidden"></div>
+            </div>
+
+            <!-- Результат проверки, обратный тьюторинг и контрольная задача -->
+            <div id="diagnostic-stage"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Режим 2: кабинет преподавателя -->
+      <section id="view-teacher" class="view-section">
+        <div class="section-header">
+          <div>
+            <h1>Группа «ОГЭ-9А» · Алгебра</h1>
+            <p class="section-sub">Сводка домашних попыток и готовности учеников перед занятием.</p>
+          </div>
+          <button id="btn-assign-group-check" class="btn btn-primary">
+            Назначить срез группе
+          </button>
+        </div>
+
+        <!-- Единая горизонтальная полоса сводки вместо разрозненных карточек -->
+        <div class="surface summary-strip" id="teacher-kpis"></div>
+
+        <div class="teacher-columns">
+          <div class="surface panel">
+            <div class="panel-head">
+              <h2>Частые ошибки перед уроком</h2>
+              <button type="button" id="btn-clear-rule-filter" class="btn-link is-hidden">Сбросить фильтр</button>
+            </div>
+            <div class="rule-rows" id="group-misconception-chart"></div>
+          </div>
+
+          <div class="surface panel">
+            <div class="panel-head">
+              <h2>Спросить в начале урока</h2>
+              <span class="panel-count" id="attention-badge">4</span>
+            </div>
+            <div class="attention-rows" id="attention-list"></div>
+          </div>
+        </div>
+
+        <div class="surface panel table-panel">
+          <div class="panel-head table-head-row">
+            <h2>Журнал попыток</h2>
+            <div class="underline-tabs" id="teacher-status-filters">
+              <button class="u-tab is-active" data-status="all">Все</button>
+              <button class="u-tab" data-status="need_attention">Разобрать</button>
+              <button class="u-tab" data-status="resolved_with_hint">Закрепили</button>
+              <button class="u-tab" data-status="ok">Без ошибок</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ученик</th>
+                  <th>Задание</th>
+                  <th>Шаг</th>
+                  <th>Диагноз</th>
+                  <th>Перенос</th>
+                  <th>Черновик</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="teacher-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Режим 3: граф ошибок и архитектура -->
+      <section id="view-architecture" class="view-section">
+        <div class="section-header">
+          <div>
+            <h1>Граф ошибок и устройство сервиса</h1>
+            <p class="section-sub">Схема обработки шага: символьная проверка, определение ошибки и контрольный перенос.</p>
+          </div>
+        </div>
+
+        <div class="surface pipeline-strip">
+          <div class="pipe-step">
+            <span class="pipe-index">01</span>
+            <div>
+              <div class="pipe-title">Ввод шага и фото</div>
+              <div class="pipe-desc">Формула и черновик</div>
+            </div>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <div class="pipe-step">
+            <span class="pipe-index">02</span>
+            <div>
+              <div class="pipe-title">Символьный разбор</div>
+              <div class="pipe-desc">Равносильность и ОДЗ</div>
+            </div>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <div class="pipe-step">
+            <span class="pipe-index">03</span>
+            <div>
+              <div class="pipe-title">Узел графа</div>
+              <div class="pipe-desc">Поиск типовой причины</div>
+            </div>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">→</div>
+          <div class="pipe-step">
+            <span class="pipe-index">04</span>
+            <div>
+              <div class="pipe-title">Перенос правила</div>
+              <div class="pipe-desc">Обратный разбор + задача</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-columns">
+          <div class="surface panel">
+            <div class="panel-head">
+              <h2>Узлы графа (выберите правило)</h2>
+              <span class="panel-count">6</span>
+            </div>
+            <div class="graph-list" id="graph-nodes-grid"></div>
+          </div>
+
+          <div class="surface panel" id="graph-inspector"></div>
+        </div>
+
+        <div class="modules-grid" id="modules-overview-grid"></div>
+
+        <div class="surface panel spec-panel">
+          <div class="panel-head">
+            <h2>Сравнение прототипа и серверной версии</h2>
+          </div>
+          <div class="spec-grid">
+            <div class="spec-col">
+              <h3>Текущий браузерный прототип</h3>
+              <ul class="spec-list">
+                <li><strong>Клиент:</strong> статические страницы HTML5, CSS3 и модули JS ES6+.</li>
+                <li><strong>Проверка:</strong> нормализация записи и каноническое сравнение множеств.</li>
+                <li><strong>Контент:</strong> 5 базовых задач по 3 разделам ОГЭ и 6 узлов графа.</li>
+                <li><strong>Тесты:</strong> модульные проверки логики на Node.js (<code>node --test</code>).</li>
+              </ul>
+            </div>
+            <div class="spec-col">
+              <h3>Целевая серверная архитектура</h3>
+              <ul class="spec-list">
+                <li><strong>Интерфейс:</strong> TypeScript, React / Next.js и редактор формул MathLive.</li>
+                <li><strong>Ядро:</strong> Python (FastAPI) и символьная алгебра SymPy для многошаговых решений.</li>
+                <li><strong>Хранение:</strong> PostgreSQL, S3 для фото-черновиков и резервные копии в РФ (152-ФЗ).</li>
+                <li><strong>База:</strong> расширение до 180+ параметризованных комплектов заданий ОГЭ.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div>ReTutor · Система пошаговой диагностики математических ошибок ОГЭ · 2026</div>
+    </footer>
+  </div>
+
+  <!-- Модальное окно детального разбора ученика -->
+  <div id="student-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-student-name">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow" id="modal-student-module"></div>
+          <h2 id="modal-student-name"></h2>
+        </div>
+        <button id="btn-close-modal" class="btn-icon-close" aria-label="Закрыть">✕</button>
+      </div>
+      <div id="modal-student-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
