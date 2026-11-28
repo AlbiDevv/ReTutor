@@ -22,7 +22,7 @@
 ### Кабинет преподавателя (группа «ОГЭ-9А»)
 ![Кабинет преподавателя ReTutor](docs/screenshots/teacher-dashboard.png)
 
-### Граф ошибок и схема работы
+### База типовых ошибок ОГЭ (внутри кабинета преподавателя)
 ![Граф ошибок ReTutor](docs/screenshots/misconception-graph.png)
 
 ---
