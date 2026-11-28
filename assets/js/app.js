@@ -516,7 +516,7 @@ function renderTeacherDashboard() {
   const attentionCount = state.students.filter((s) => s.status === 'need_attention').length;
 
   document.getElementById('teacher-summary-line').textContent =
-    `Сдали ${total} из 12 учеников · ${attentionCount} требуют разбора на уроке`;
+    `Сдали ${total} из 12 учеников (синтетический демо-набор) · ${attentionCount} требуют разбора на уроке`;
 
   document.getElementById('tab-count-all').textContent = `Все (${total})`;
   document.getElementById('tab-count-att').textContent = `Разобрать на уроке (${attentionCount})`;
