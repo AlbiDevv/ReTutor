@@ -3,56 +3,94 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ReTutor — Пошаговая диагностика ошибок ОГЭ по математике</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%234F46E5'/%3E%3Cpath d='M8 19.5L13.2 8.5L16.2 14.5L20 10.5' stroke='%23FFF' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>ReTutor — Тренажёр ОГЭ по математике</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='28' y2='28' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%234F46E5'/%3E%3Cstop offset='1' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='28' height='28' rx='8' fill='url(%23g)'/%3E%3Cpath d='M8 19.5L13.2 8.5L16.2 14.5L20 10.5' stroke='%23FFF' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Шапка сервиса -->
+    <!-- Верхняя панель -->
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
           <div class="brand-logo" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-              <rect width="28" height="28" rx="7" fill="#4F46E5" />
+            <svg width="32" height="32" viewBox="0 0 28 28" fill="none">
+              <defs>
+                <linearGradient id="rtBrandGrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#4F46E5" />
+                  <stop offset="1" stop-color="#7C3AED" />
+                </linearGradient>
+              </defs>
+              <rect width="28" height="28" rx="8" fill="url(#rtBrandGrad)" />
               <path d="M7.5 19.5L12.8 8.5L16.2 14.5L20.5 10" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
               <circle cx="20.5" cy="10" r="2" fill="#A5F3FC" />
             </svg>
           </div>
-          <span class="brand-name">ReTutor</span>
+          <div class="brand-text">
+            <div class="brand-name">ReTutor</div>
+            <div class="brand-sub">Тренажёр ОГЭ · Алгебра</div>
+          </div>
         </div>
 
-        <nav class="nav-tabs" role="tablist" aria-label="Режимы работы">
+        <nav class="nav-tabs" role="tablist" aria-label="Режим работы">
           <button class="nav-tab is-active" data-tab="student" role="tab" aria-selected="true">
-            Ученик
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            Кабинет ученика
           </button>
           <button class="nav-tab" data-tab="teacher" role="tab" aria-selected="false">
-            Преподаватель
-          </button>
-          <button class="nav-tab" data-tab="architecture" role="tab" aria-selected="false">
-            Граф и схема
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            Кабинет преподавателя
           </button>
         </nav>
 
         <div class="topbar-actions">
-          <button id="btn-reset-demo" class="btn-reset" title="Вернуть исходное состояние примеров">
-            Сбросить
+          <button type="button" id="btn-open-guide" class="btn-header-guide">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            Как работает проверка
           </button>
+          <div class="group-chip" title="Активная учебная группа">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+            <span>Группа ОГЭ-9А</span>
+          </div>
         </div>
       </div>
     </header>
 
     <main class="main-container">
-      <!-- Режим 1: рабочее место ученика -->
+      <!-- ==================== ЭКРАН УЧЕНИКА ==================== -->
       <section id="view-student" class="view-section is-active">
         <div class="student-layout">
-          <aside class="task-rail">
+          <!-- Левая панель: модули и задания -->
+          <aside class="surface task-rail">
             <div class="rail-header">
-              <h2>Задания ОГЭ</h2>
+              <div class="rail-title-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="8" y1="6" x2="21" y2="6" />
+                  <line x1="8" y1="12" x2="21" y2="12" />
+                  <line x1="8" y1="18" x2="21" y2="18" />
+                  <line x1="3" y1="6" x2="3.01" y2="6" />
+                  <line x1="3" y1="12" x2="3.01" y2="12" />
+                  <line x1="3" y1="18" x2="3.01" y2="18" />
+                </svg>
+                <h2>Задания ОГЭ</h2>
+              </div>
               <span class="rail-count" id="tasks-counter">5</span>
             </div>
 
@@ -66,43 +104,62 @@
             <div class="task-list" id="task-list"></div>
           </aside>
 
+          <!-- Правая рабочая область -->
           <div class="workbench">
+            <!-- Блок условия и ввода шага -->
             <div class="surface workspace-card">
-              <!-- Индикатор прохождения цикла -->
-              <div class="stepper" id="student-stepper">
-                <div class="step-item is-current" data-step="1">
-                  <span class="step-num">1</span>
-                  <span class="step-text">Ввод шага</span>
+              <div class="workspace-top">
+                <div class="task-badge-row">
+                  <span class="task-tag" id="active-task-oge">ОГЭ № 20 · Модуль 2</span>
+                  <button type="button" id="btn-reset-demo" class="btn-subtle-reset" title="Начать решение заново">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
+                    Заново
+                  </button>
                 </div>
-                <div class="step-sep"></div>
-                <div class="step-item" data-step="2">
-                  <span class="step-num">2</span>
-                  <span class="step-text">Диагностика</span>
-                </div>
-                <div class="step-sep"></div>
-                <div class="step-item" data-step="3">
-                  <span class="step-num">3</span>
-                  <span class="step-text">Тьюторинг</span>
-                </div>
-                <div class="step-sep"></div>
-                <div class="step-item" data-step="4">
-                  <span class="step-num">4</span>
-                  <span class="step-text">Закрепление</span>
+
+                <!-- Чёткий 4-шаговый маркер -->
+                <div class="stepper" id="student-stepper">
+                  <div class="step-item is-current" data-step="1">
+                    <span class="step-num">1</span>
+                    <span class="step-text">Ввод шага</span>
+                  </div>
+                  <div class="step-sep"></div>
+                  <div class="step-item" data-step="2">
+                    <span class="step-num">2</span>
+                    <span class="step-text">Проверка</span>
+                  </div>
+                  <div class="step-sep"></div>
+                  <div class="step-item" data-step="3">
+                    <span class="step-num">3</span>
+                    <span class="step-text">Разбор ошибки</span>
+                  </div>
+                  <div class="step-sep"></div>
+                  <div class="step-item" data-step="4">
+                    <span class="step-num">4</span>
+                    <span class="step-text">Закрепление</span>
+                  </div>
                 </div>
               </div>
 
-              <!-- Условие задачи -->
-              <div class="task-head">
-                <div class="task-eyebrow" id="active-task-oge">ОГЭ № 20</div>
-                <h1 class="task-title" id="active-task-title">Область определения дроби с корнем</h1>
-              </div>
+              <h1 class="task-title" id="active-task-title">Область определения дроби с корнем</h1>
 
+              <!-- Выделенное поле с математическим условием -->
               <div class="math-canvas" id="active-task-prompt"></div>
               <p class="task-hint" id="active-task-hint"></p>
 
-              <!-- Ввод шага и математические клавиши -->
-              <div class="input-block">
-                <div class="symbol-toolbar" id="symbol-toolbar" aria-label="Символы для ввода">
+              <!-- Секция ответа ученика -->
+              <div class="answer-zone">
+                <div class="answer-zone-head">
+                  <label for="step-input" class="answer-label">Ваш шаг или итоговый ответ</label>
+                  <span class="preview-inline">
+                    Предпросмотр: <code id="math-preview">—</code>
+                  </span>
+                </div>
+
+                <div class="symbol-toolbar" id="symbol-toolbar" aria-label="Математические символы">
                   <button type="button" class="sym-btn" data-insert="√(">√()</button>
                   <button type="button" class="sym-btn" data-insert="^2">x²</button>
                   <button type="button" class="sym-btn" data-insert=" / ">÷</button>
@@ -112,9 +169,6 @@
                   <button type="button" class="sym-btn" data-insert=" >= ">≥</button>
                   <button type="button" class="sym-btn" data-insert=" != ">≠</button>
                   <button type="button" class="sym-btn" data-insert="; ">;</button>
-                  <span class="preview-inline" title="Предпросмотр формулы">
-                    Запись: <code id="math-preview">—</code>
-                  </span>
                 </div>
 
                 <div class="input-row">
@@ -122,27 +176,38 @@
                     id="step-input"
                     type="text"
                     class="math-input"
-                    placeholder="Введите шаг решения, например: x > 4 или x < -4; x > 4"
+                    placeholder="Например: x > 4 или x < -4; x > 4"
                     autocomplete="off"
                   />
-                  <button id="btn-check-step" class="btn btn-primary">Проверить</button>
+                  <button id="btn-check-step" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    Проверить шаг
+                  </button>
                 </div>
 
                 <div class="presets-block">
-                  <span class="presets-caption">Примеры для проверки:</span>
+                  <div class="presets-caption">Примеры частых ответов (для быстрой проверки логики):</div>
                   <div class="presets-grid" id="preset-chips"></div>
                 </div>
               </div>
 
-              <!-- Компактная строка черновика -->
+              <!-- Строка черновика с иконкой -->
               <div class="draft-bar">
-                <span class="draft-bar-label">Черновик из тетради</span>
+                <div class="draft-bar-left">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <circle cx="8.5" cy="10.5" r="1.5" />
+                    <path d="M21 15l-5-5L5 19" />
+                  </svg>
+                  <span>Фото-черновик из тетради (опционально)</span>
+                </div>
                 <div class="draft-bar-actions">
-                  <button type="button" id="btn-attach-sample-draft" class="btn-link">
-                    Прикрепить образец
+                  <button type="button" id="btn-attach-sample-draft" class="btn btn-secondary">
+                    Вставить образец
                   </button>
-                  <span class="sep-dot">·</span>
-                  <label class="btn-link upload-label">
+                  <label class="btn btn-secondary upload-label">
                     Загрузить фото
                     <input id="draft-file-input" type="file" accept="image/*" hidden />
                   </label>
@@ -151,166 +216,145 @@
               <div id="draft-preview-container" class="draft-preview is-hidden"></div>
             </div>
 
-            <!-- Результат проверки, обратный тьюторинг и контрольная задача -->
+            <!-- Результат диагностики, обратный тьюторинг и перенос -->
             <div id="diagnostic-stage"></div>
           </div>
         </div>
       </section>
 
-      <!-- Режим 2: кабинет преподавателя -->
+      <!-- ==================== ЭКРАН ПРЕПОДАВАТЕЛЯ ==================== -->
       <section id="view-teacher" class="view-section">
         <div class="section-header">
           <div>
             <h1>Группа «ОГЭ-9А» · Алгебра</h1>
-            <p class="section-sub">Сводка домашних попыток и готовности учеников перед занятием.</p>
+            <p class="section-sub">Сводка домашних работ, повторяющиеся ошибки и база правил диагностики.</p>
           </div>
-          <button id="btn-assign-group-check" class="btn btn-primary">
-            Назначить срез группе
-          </button>
-        </div>
-
-        <!-- Единая горизонтальная полоса сводки вместо разрозненных карточек -->
-        <div class="surface summary-strip" id="teacher-kpis"></div>
-
-        <div class="teacher-columns">
-          <div class="surface panel">
-            <div class="panel-head">
-              <h2>Частые ошибки перед уроком</h2>
-              <button type="button" id="btn-clear-rule-filter" class="btn-link is-hidden">Сбросить фильтр</button>
+          <div class="teacher-header-right">
+            <div class="sub-tabs" role="tablist" aria-label="Разделы кабинета преподавателя">
+              <button type="button" class="sub-tab is-active" data-teacher-sub="journal">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                Сводка и журнал
+              </button>
+              <button type="button" class="sub-tab" data-teacher-sub="rules">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="5" r="3" />
+                  <line x1="12" y1="8" x2="12" y2="14" />
+                  <line x1="12" y1="14" x2="6" y2="17" />
+                  <line x1="12" y1="14" x2="18" y2="17" />
+                  <circle cx="6" cy="19" r="2" />
+                  <circle cx="18" cy="19" r="2" />
+                </svg>
+                Граф ошибок и правила
+              </button>
             </div>
-            <div class="rule-rows" id="group-misconception-chart"></div>
-          </div>
-
-          <div class="surface panel">
-            <div class="panel-head">
-              <h2>Спросить в начале урока</h2>
-              <span class="panel-count" id="attention-badge">4</span>
-            </div>
-            <div class="attention-rows" id="attention-list"></div>
-          </div>
-        </div>
-
-        <div class="surface panel table-panel">
-          <div class="panel-head table-head-row">
-            <h2>Журнал попыток</h2>
-            <div class="underline-tabs" id="teacher-status-filters">
-              <button class="u-tab is-active" data-status="all">Все</button>
-              <button class="u-tab" data-status="need_attention">Разобрать</button>
-              <button class="u-tab" data-status="resolved_with_hint">Закрепили</button>
-              <button class="u-tab" data-status="ok">Без ошибок</button>
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Ученик</th>
-                  <th>Задание</th>
-                  <th>Шаг</th>
-                  <th>Диагноз</th>
-                  <th>Перенос</th>
-                  <th>Черновик</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody id="teacher-table-body"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- Режим 3: граф ошибок и архитектура -->
-      <section id="view-architecture" class="view-section">
-        <div class="section-header">
-          <div>
-            <h1>Граф ошибок и устройство сервиса</h1>
-            <p class="section-sub">Схема обработки шага: символьная проверка, определение ошибки и контрольный перенос.</p>
+            <button id="btn-assign-group-check" class="btn btn-primary">
+              Назначить срез группе
+            </button>
           </div>
         </div>
 
-        <div class="surface pipeline-strip">
-          <div class="pipe-step">
-            <span class="pipe-index">01</span>
-            <div>
-              <div class="pipe-title">Ввод шага и фото</div>
-              <div class="pipe-desc">Формула и черновик</div>
+        <!-- Подвкладка 1: Сводка группы и журнал -->
+        <div id="teacher-sub-journal" class="teacher-subpanel is-active">
+          <div class="summary-grid" id="teacher-kpis"></div>
+
+          <div class="teacher-columns">
+            <div class="surface panel">
+              <div class="panel-head">
+                <div class="panel-title-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="20" x2="18" y2="10" />
+                    <line x1="12" y1="20" x2="12" y2="4" />
+                    <line x1="6" y1="20" x2="6" y2="14" />
+                  </svg>
+                  <h2>Частые ошибки перед уроком</h2>
+                </div>
+                <button type="button" id="btn-clear-rule-filter" class="btn-link is-hidden">Сбросить фильтр</button>
+              </div>
+              <div class="rule-rows" id="group-misconception-chart"></div>
+            </div>
+
+            <div class="surface panel">
+              <div class="panel-head">
+                <div class="panel-title-icon icon-rose">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                  <h2>Кого спросить в начале урока</h2>
+                </div>
+                <span class="panel-count-pill" id="attention-badge">3</span>
+              </div>
+              <div class="attention-rows" id="attention-list"></div>
             </div>
           </div>
-          <div class="pipe-arrow" aria-hidden="true">→</div>
-          <div class="pipe-step">
-            <span class="pipe-index">02</span>
-            <div>
-              <div class="pipe-title">Символьный разбор</div>
-              <div class="pipe-desc">Равносильность и ОДЗ</div>
+
+          <div class="surface panel table-panel">
+            <div class="panel-head table-head-row">
+              <h2>Журнал попыток учеников</h2>
+              <div class="underline-tabs" id="teacher-status-filters">
+                <button class="u-tab is-active" data-status="all">Все</button>
+                <button class="u-tab" data-status="need_attention">Разобрать лично</button>
+                <button class="u-tab" data-status="resolved_with_hint">Закрепили</button>
+                <button class="u-tab" data-status="ok">Без ошибок</button>
+              </div>
             </div>
-          </div>
-          <div class="pipe-arrow" aria-hidden="true">→</div>
-          <div class="pipe-step">
-            <span class="pipe-index">03</span>
-            <div>
-              <div class="pipe-title">Узел графа</div>
-              <div class="pipe-desc">Поиск типовой причины</div>
-            </div>
-          </div>
-          <div class="pipe-arrow" aria-hidden="true">→</div>
-          <div class="pipe-step">
-            <span class="pipe-index">04</span>
-            <div>
-              <div class="pipe-title">Перенос правила</div>
-              <div class="pipe-desc">Обратный разбор + задача</div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ученик</th>
+                    <th>Задание</th>
+                    <th>Запись ученика</th>
+                    <th>Причина ошибки</th>
+                    <th>Перенос</th>
+                    <th>Черновик</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="teacher-table-body"></tbody>
+              </table>
             </div>
           </div>
         </div>
 
-        <div class="arch-columns">
-          <div class="surface panel">
-            <div class="panel-head">
-              <h2>Узлы графа (выберите правило)</h2>
-              <span class="panel-count">6</span>
-            </div>
-            <div class="graph-list" id="graph-nodes-grid"></div>
-          </div>
-
-          <div class="surface panel" id="graph-inspector"></div>
-        </div>
-
-        <div class="modules-grid" id="modules-overview-grid"></div>
-
-        <div class="surface panel spec-panel">
-          <div class="panel-head">
-            <h2>Сравнение прототипа и серверной версии</h2>
-          </div>
-          <div class="spec-grid">
-            <div class="spec-col">
-              <h3>Текущий браузерный прототип</h3>
-              <ul class="spec-list">
-                <li><strong>Клиент:</strong> статические страницы HTML5, CSS3 и модули JS ES6+.</li>
-                <li><strong>Проверка:</strong> нормализация записи и каноническое сравнение множеств.</li>
-                <li><strong>Контент:</strong> 5 базовых задач по 3 разделам ОГЭ и 6 узлов графа.</li>
-                <li><strong>Тесты:</strong> модульные проверки логики на Node.js (<code>node --test</code>).</li>
-              </ul>
-            </div>
-            <div class="spec-col">
-              <h3>Целевая серверная архитектура</h3>
-              <ul class="spec-list">
-                <li><strong>Интерфейс:</strong> TypeScript, React / Next.js и редактор формул MathLive.</li>
-                <li><strong>Ядро:</strong> Python (FastAPI) и символьная алгебра SymPy для многошаговых решений.</li>
-                <li><strong>Хранение:</strong> PostgreSQL, S3 для фото-черновиков и резервные копии в РФ (152-ФЗ).</li>
-                <li><strong>База:</strong> расширение до 180+ параметризованных комплектов заданий ОГЭ.</li>
-              </ul>
+        <!-- Подвкладка 2: Граф ошибок и правила работы (внутри кабинета преподавателя) -->
+        <div id="teacher-sub-rules" class="teacher-subpanel">
+          <div class="surface panel rules-intro-banner">
+            <div class="rules-intro-text">
+              <strong>Как устроен граф ошибок ReTutor:</strong> вместо простого «неверно» система сопоставляет шаг ученика с узлом типовых заблуждений ОГЭ, задаёт уточняющий вопрос и проводит разбор на контрпримере, после чего проверяет навык на похожей задаче.
             </div>
           </div>
+
+          <div class="arch-columns">
+            <div class="surface panel">
+              <div class="panel-head">
+                <h2>База типовых ошибок ОГЭ</h2>
+                <span class="panel-count-pill">6 правил</span>
+              </div>
+              <div class="graph-list" id="graph-nodes-grid"></div>
+            </div>
+
+            <div class="surface panel" id="graph-inspector"></div>
+          </div>
+
+          <div class="modules-grid" id="modules-overview-grid"></div>
         </div>
       </section>
     </main>
 
     <footer class="app-footer">
-      <div>ReTutor · Система пошаговой диагностики математических ошибок ОГЭ · 2026</div>
+      <div>ReTutor · Пошаговая диагностика ошибок ОГЭ по математике · 2026</div>
     </footer>
   </div>
 
-  <!-- Модальное окно детального разбора ученика -->
+  <!-- Модалка разбора конкретного ученика -->
   <div id="student-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-student-name">
     <div class="modal-card">
       <div class="modal-header">
@@ -321,6 +365,49 @@
         <button id="btn-close-modal" class="btn-icon-close" aria-label="Закрыть">✕</button>
       </div>
       <div id="modal-student-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Модалка «Как работает проверка» -->
+  <div id="guide-modal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Методика сервиса</div>
+          <h2 id="guide-modal-title">Как работает пошаговая проверка</h2>
+        </div>
+        <button id="btn-close-guide" class="btn-icon-close" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="guide-steps">
+        <div class="guide-step">
+          <span class="guide-num">1</span>
+          <div>
+            <strong>Проверка перехода, а не только ответа</strong>
+            <p>Ученик вводит алгебраический шаг решения. Сервис распознаёт эквивалентные записи, скобки, знаки и порядок условий.</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-num">2</span>
+          <div>
+            <strong>Поиск точной причины в графе ошибок</strong>
+            <p>Вместо общего «неверно» система определяет конкретный сбой (потеря ветви, забытое ОДЗ, знак при делении) и при необходимости уточняет логику.</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-num">3</span>
+          <div>
+            <strong>Обратный тьюторинг</strong>
+            <p>Ученик разбирает похожее ошибочное рассуждение условного одноклассника и находит числовой контрпример, который доказывает ошибку.</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-num">4</span>
+          <div>
+            <strong>Контрольный перенос и отчёт учителю</strong>
+            <p>Чтобы убедиться, что правило понято, сразу выдаётся новая изоморфная задача. Результат и прикреплённый черновик попадают в журнал группы.</p>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 

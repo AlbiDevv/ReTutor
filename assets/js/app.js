@@ -11,6 +11,7 @@ import {
 
 const state = {
   activeTab: 'student',
+  teacherSubTab: 'journal',
   moduleFilter: 'all',
   activeTaskId: TASKS[0].id,
   stepInput: '',
@@ -62,7 +63,7 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-// Переключение вкладок верхнего меню
+// Переключение основных ролей: ученик / преподаватель
 function switchTab(tabName) {
   state.activeTab = tabName;
   document.querySelectorAll('.nav-tab').forEach((btn) => {
@@ -73,8 +74,23 @@ function switchTab(tabName) {
   document.querySelectorAll('.view-section').forEach((sec) => {
     sec.classList.toggle('is-active', sec.id === `view-${tabName}`);
   });
-  if (tabName === 'teacher') renderTeacherDashboard();
-  if (tabName === 'architecture') renderArchitectureView();
+  if (tabName === 'teacher') {
+    if (state.teacherSubTab === 'rules') renderErrorRulesView();
+    else renderTeacherDashboard();
+  }
+}
+
+// Переключение разделов внутри кабинета преподавателя
+function switchTeacherSubTab(subName) {
+  state.teacherSubTab = subName;
+  document.querySelectorAll('.sub-tab').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.teacherSub === subName);
+  });
+  document.querySelectorAll('.teacher-subpanel').forEach((panel) => {
+    panel.classList.toggle('is-active', panel.id === `teacher-sub-${subName}`);
+  });
+  if (subName === 'rules') renderErrorRulesView();
+  else renderTeacherDashboard();
 }
 
 // Список заданий в левой панели ученика
@@ -203,11 +219,19 @@ function renderStudentWorkspace() {
 
   const presetsBox = document.getElementById('preset-chips');
   presetsBox.innerHTML = (task.presets || [])
-    .map(
-      (p) =>
-        `<button type="button" class="preset-btn" data-val="${escapeHtml(p.value)}">${escapeHtml(p.label)}</button>`
-    )
+    .map((p) => {
+      let dotCls = 'is-err';
+      if (p.label.startsWith('Верно')) dotCls = 'is-ok';
+      else if (p.label.startsWith('Описка')) dotCls = 'is-warn';
+      return `
+        <button type="button" class="preset-btn" data-val="${escapeHtml(p.value)}">
+          <span class="preset-dot ${dotCls}"></span>
+          <span>${escapeHtml(p.label)}</span>
+        </button>
+      `;
+    })
     .join('');
+
   presetsBox.querySelectorAll('.preset-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.stepInput = btn.dataset.val;
@@ -221,13 +245,13 @@ function renderStudentWorkspace() {
   updateStepper();
 }
 
-// Синхронизация текущей попытки с журналом преподавателя
+// Добавление текущей попытки в сводку группы
 function syncDemoStudentEntry(ruleId, headline, transferOk, isCleanSolve) {
   const task = getActiveTask();
   const idx = state.students.findIndex((s) => s.id === 'st-demo-live');
   const entry = {
     id: 'st-demo-live',
-    name: 'Текущая попытка (стенд)',
+    name: 'Текущий ученик (проба)',
     taskTitle: task.promptText.slice(0, 42) + (task.promptText.length > 42 ? '…' : ''),
     module: OGE_MODULES.find((m) => m.id === task.moduleId)?.shortTitle || 'ОГЭ',
     initialStep: formatPrettyMath(state.stepInput),
@@ -384,19 +408,19 @@ function renderDiagnosticStage() {
     const picked = d.counterexamples.find((c) => c.id === state.selectedCounterexample);
     if (picked) {
       cxFeedback = picked.correct
-        ? `<div class="choice-feedback feedback-ok">Верный контрпример. Ниже открыта контрольная задача для закрепления правила.</div>`
+        ? `<div class="choice-feedback feedback-ok">Верный контрпример. Ниже открыта новая задача для закрепления правила.</div>`
         : `<div class="choice-feedback feedback-err">Не подходит: ${escapeHtml(picked.hint || 'попробуйте другое значение.')}</div>`;
     }
   }
 
   stage.innerHTML = `
     <div class="diag-card tone-rose">
-      <div class="diag-tag">Типовая ошибка</div>
+      <div class="diag-tag">Обнаружена типовая ошибка</div>
       <h3 class="diag-title">${escapeHtml(d.headline)}</h3>
       <p class="diag-text">${escapeHtml(d.explanation)}</p>
 
       <div class="peer-box">
-        <div class="peer-tag">Обратный тьюторинг · проверьте решение одноклассника</div>
+        <div class="peer-tag">Обратный тьюторинг · разбор рассуждения одноклассника</div>
         <p class="peer-quote">${escapeHtml(d.peerReasoning)}</p>
       </div>
 
@@ -437,7 +461,7 @@ function renderIsomorphicBox() {
     <div class="isomorphic-box">
       <div class="iso-header">
         <h4>Контрольный перенос · новая задача на это же правило</h4>
-        <button type="button" id="btn-regen-iso" class="btn-link">Другой вариант</button>
+        <button type="button" id="btn-regen-iso" class="btn-link">Заменить вариант</button>
       </div>
       <div class="math-canvas iso-prompt">${iso.promptHtml}</div>
       <div class="input-row">
@@ -486,7 +510,7 @@ function bindIsomorphicHandlers() {
   }
 }
 
-// Сводка и журнал для преподавателя
+// Сводка и журнал преподавателя
 function renderTeacherDashboard() {
   const total = state.students.length;
   const okCount = state.students.filter((s) => s.status === 'ok').length;
@@ -494,20 +518,49 @@ function renderTeacherDashboard() {
   const attentionStudents = state.students.filter((s) => s.status === 'need_attention');
 
   document.getElementById('teacher-kpis').innerHTML = `
-    <div class="summary-cell">
-      <div class="summary-label">Сдали домашнюю работу</div>
-      <div class="summary-val">${total} из 12</div>
-      <div class="summary-sub">Группа ОГЭ-9А · Алгебра</div>
+    <div class="summary-card">
+      <div class="summary-icon ic-indigo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+        </svg>
+      </div>
+      <div>
+        <div class="summary-label">Сдали домашнее задание</div>
+        <div class="summary-val">${total} из 12</div>
+        <div class="summary-sub">Группа ОГЭ-9А · Алгебра</div>
+      </div>
     </div>
-    <div class="summary-cell">
-      <div class="summary-label">Освоили правило</div>
-      <div class="summary-val">${resolvedCount + okCount}</div>
-      <div class="summary-sub">${resolvedCount} после разбора, ${okCount} с первой попытки</div>
+
+    <div class="summary-card">
+      <div class="summary-icon ic-emerald" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+          <polyline points="22 4 12 14.01 9 11.01" />
+        </svg>
+      </div>
+      <div>
+        <div class="summary-label">Усвоили правило</div>
+        <div class="summary-val">${resolvedCount + okCount} учеников</div>
+        <div class="summary-sub">${resolvedCount} после разбора, ${okCount} сразу</div>
+      </div>
     </div>
-    <div class="summary-cell">
-      <div class="summary-label">Разобрать на уроке</div>
-      <div class="summary-val">${attentionStudents.length}</div>
-      <div class="summary-sub">Повтор ошибки или не завершена проверка</div>
+
+    <div class="summary-card">
+      <div class="summary-icon ic-rose" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+      </div>
+      <div>
+        <div class="summary-label">Разобрать в начале урока</div>
+        <div class="summary-val">${attentionStudents.length} ученика</div>
+        <div class="summary-sub">Повтор ошибки или не завершён тест</div>
+      </div>
     </div>
   `;
 
@@ -559,7 +612,7 @@ function renderTeacherDashboard() {
   document.getElementById('attention-badge').textContent = String(attentionStudents.length);
   document.getElementById('attention-list').innerHTML =
     attentionStudents.length === 0
-      ? `<div class="cell-sub">Все ученики успешно завершили контрольные задачи.</div>`
+      ? `<div class="cell-sub">Все ученики успешно завершили контрольные задания.</div>`
       : attentionStudents
           .map(
             (s) => `
@@ -571,7 +624,7 @@ function renderTeacherDashboard() {
                 <div class="attention-reason">${escapeHtml(s.ruleTitle)} · ${escapeHtml(s.statusLabel)}</div>
               </div>
             </div>
-            <button class="btn btn-secondary" data-open-student="${s.id}">Разбор</button>
+            <button class="btn btn-secondary" data-open-student="${s.id}">Открыть</button>
           </div>
         `
           )
@@ -612,7 +665,7 @@ function renderTeacherDashboard() {
           <td><span class="status-inline">${transferText}</span></td>
           <td><span class="cell-sub">${photoText}</span></td>
           <td>
-            <button class="btn-link" data-open-student="${s.id}">Открыть</button>
+            <button class="btn-link" data-open-student="${s.id}">Разбор →</button>
           </td>
         </tr>
       `;
@@ -659,8 +712,8 @@ function openStudentModal(studentId) {
   });
 }
 
-// Инспектор графа ошибок и модулей ОГЭ
-function renderArchitectureView() {
+// База правил графа ошибок (подвкладка внутри кабинета преподавателя)
+function renderErrorRulesView() {
   const grid = document.getElementById('graph-nodes-grid');
   grid.innerHTML = MISCONCEPTION_GRAPH.map((node, idx) => {
     const num = String(idx + 1).padStart(2, '0');
@@ -675,13 +728,14 @@ function renderArchitectureView() {
   grid.querySelectorAll('[data-graph-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.selectedGraphNodeId = btn.dataset.graphId;
-      renderArchitectureView();
+      renderErrorRulesView();
     });
   });
 
   const active =
     MISCONCEPTION_GRAPH.find((n) => n.id === state.selectedGraphNodeId) ||
     MISCONCEPTION_GRAPH[0];
+  const mod = OGE_MODULES.find((m) => m.id === active.moduleId);
 
   document.getElementById('graph-inspector').innerHTML = `
     <div class="inspector-header">
@@ -690,19 +744,23 @@ function renderArchitectureView() {
     </div>
     <div class="inspector-table">
       <div class="inspector-row">
-        <div class="inspector-key">Условие срабатывания</div>
+        <div class="inspector-key">Раздел курса ОГЭ</div>
+        <div class="inspector-value">${escapeHtml(mod ? `${mod.title} (${mod.ogeSection})` : 'ОГЭ · Алгебра')}</div>
+      </div>
+      <div class="inspector-row">
+        <div class="inspector-key">Какую запись ловит</div>
         <div class="inspector-value mono">${escapeHtml(active.trigger)}</div>
       </div>
       <div class="inspector-row">
-        <div class="inspector-key">Уточняющий шаг</div>
+        <div class="inspector-key">Что уточняет сервис</div>
         <div class="inspector-value">${escapeHtml(active.clarification)}</div>
       </div>
       <div class="inspector-row">
-        <div class="inspector-key">Контрпример разбора</div>
+        <div class="inspector-key">Пример-опровержение</div>
         <div class="inspector-value">${escapeHtml(active.counterexample)}</div>
       </div>
       <div class="inspector-row">
-        <div class="inspector-key">Шаблон переноса</div>
+        <div class="inspector-key">Похожая задача после разбора</div>
         <div class="inspector-value">${escapeHtml(active.isomorphicRule)}</div>
       </div>
     </div>
@@ -722,6 +780,10 @@ function renderArchitectureView() {
 function init() {
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  document.querySelectorAll('.sub-tab').forEach((btn) => {
+    btn.addEventListener('click', () => switchTeacherSubTab(btn.dataset.teacherSub));
   });
 
   document.querySelectorAll('#module-filters .u-tab').forEach((btn) => {
@@ -819,6 +881,20 @@ function init() {
     showToast('Группе ОГЭ-9А назначен повторный срез по теме ОДЗ');
   });
 
+  // Модалка «Как работает проверка»
+  document.getElementById('btn-open-guide').addEventListener('click', () => {
+    document.getElementById('guide-modal').classList.remove('is-hidden');
+  });
+  document.getElementById('btn-close-guide').addEventListener('click', () => {
+    document.getElementById('guide-modal').classList.add('is-hidden');
+  });
+  document.getElementById('guide-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'guide-modal') {
+      document.getElementById('guide-modal').classList.add('is-hidden');
+    }
+  });
+
+  // Модалка ученика
   document.getElementById('btn-close-modal').addEventListener('click', () => {
     document.getElementById('student-modal').classList.add('is-hidden');
   });
@@ -828,9 +904,8 @@ function init() {
     }
   });
 
+  // Кнопка «Заново» на карточке задачи
   document.getElementById('btn-reset-demo').addEventListener('click', () => {
-    state.moduleFilter = 'all';
-    state.activeTaskId = TASKS[0].id;
     state.stepInput = '';
     state.clarificationChoice = null;
     state.diagnosis = null;
@@ -838,17 +913,9 @@ function init() {
     state.counterexamplePassed = false;
     state.isomorphicTask = null;
     state.isoResult = null;
-    state.taskProgress = {};
     state.attachedDraft = null;
-    state.students = structuredClone(INITIAL_STUDENTS);
-    state.teacherFilter = 'all';
-    state.teacherRuleFilter = null;
-    document.querySelectorAll('#module-filters .u-tab').forEach((b, i) => {
-      b.classList.toggle('is-active', i === 0);
-    });
     renderStudentWorkspace();
-    if (state.activeTab === 'teacher') renderTeacherDashboard();
-    showToast('Состояние сброшено');
+    showToast('Поле и разбор задачи очищены');
   });
 
   renderStudentWorkspace();
